@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <title>RailSafe AI - Aqlli Temir Yo'l Yordamchisi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .chat-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .chat-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .chat-header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .lang-switcher {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px;
+            border-radius: 15px;
+        }
+        
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+        
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        .lang-btn.active {
+            background: rgba(255, 255, 255, 0.7);
+            font-weight: bold;
+        }
+        
+        .controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .voice-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .voice-btn:hover {
+            background: #e0a800;
+        }
+        
+        .voice-btn.listening {
+            background: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .clear-btn:hover {
+            background: #c82333;
+        }
+        
+        .forecast-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .forecast-btn:hover {
+            background: #138496;
+        }
+        
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            scroll-behavior: smooth;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .user-message {
+            justify-content: flex-end;
+        }
+        
+        .user-message .bubble {
+            background: #007bff;
+            color: white;
+            border-radius: 20px 20px 5px 20px;
+            padding: 12px 16px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+        
+        .bot-message .bubble {
+            background: #e9ecef;
+            color: #333;
+            border-radius: 20px 20px 20px 5px;
+            padding: 12px 16px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+        
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .user-avatar {
+            background: #007bff;
+            color: white;
+        }
+        
+        .bot-avatar {
+            background: #28a745;
+            color: white;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: #e9ecef;
+            border-radius: 20px 20px 20px 5px;
+            max-width: 70%;
+        }
+        
+        .typing-dots {
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .typing-dots span {
+            height: 8px;
+            width: 8px;
+            background: #999;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        .input-area button {
+            padding: 12px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .input-area button:hover {
+            background: #218838;
+        }
+        
+        .input-area button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        /* Scrollbar styling */
+        
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="uz">UZB</button>
+                <button class="lang-btn" data-lang="ru">RUS</button>
+                <button class="lang-btn" data-lang="en">ENG</button>
+            </div>
+            <h1 id="chat-title">🚄 RailSafe AI</h1>
+            <p id="chat-subtitle">Aqlli temir yo'l yordamchisi — faqat RailSafe mavzulariga javob beraman!</p>
+            <div class="controls">
+                <button class="control-btn voice-btn" id="voiceBtn" title="Ovozli kirish">🎤</button>
+                <button class="control-btn forecast-btn" id="forecastBtn" onclick="getForecast()" title="Ob-havo bashorati">🌤️</button>
+                <button class="control-btn clear-btn" onclick="clearChat()" title="Chatni tozalash">🗑️</button>
+            </div>
+        </div>
+
+        <div class="messages" id="messages"></div>
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <span id="typing-text" style="margin-left: 10px;">Yozmoqdaman...</span>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Savolingizni yozing (faqat RailSafe haqida)..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()" id="sendBtn">➤</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Tarjimalar obyekti (yangi funksiyalar qo'shildi: ob-havo bashorati va ko'proq javoblar)
+        const translations = {
+            uz: {
+                title: "🚄 RailSafe AI",
+                subtitle: "Aqlli temir yo'l yordamchisi — faqat RailSafe mavzulariga javob beraman!",
+                placeholder: "Savolingizni yozing (faqat RailSafe haqida)...",
+                typing: "Yozmoqdaman...",
+                initial: "Salom! Men RailSafe AI man. Temir yo'l xavfsizligi va diagnostikasi bo'yicha yordam beraman. Ovoz bilan gaplashish uchun 🎤 tugmasini bosing. Savolingiz nima?",
+                responses: {
+                    salom: ["Salom! RailSafe tizimiga xush kelibsiz 🚄. Temir yo'l xavfsizligi va diagnostikasi haqida savollaringiz bormi?"],
+                    assalomu_alaykum: ["Va alaykum assalom! RailSafe AI sizning temir yo'l yordamchingiz. Nima yordam bera olaman?"],
+                    xayr: ["Xayr! Xavfsiz sayohatlar tilaymiz. Yana kerak bo'lsa, qaytib keling!"],
+                    stansiya: ["O'zbekistonning qaysi stansiyasi haqida ma'lumot olishni xohlaysiz? Masalan: Toshkent, Samarqand yoki Buxoro."],
+                    toshkent: ["Toshkent stansiyasi — O'zbekiston poytaxtining markaziy temir yo'l uzeli. RailSafe tizimi orqali real vaqtda monitoring qilinadi. Bugungi holat: normal 🚉."],
+                    samarqand: ["Samarqand stansiyasi — Registon maydoniga yaqin joylashgan tarixiy uzel. RailSafe diagnostikasi orqali poyezdlar o'tishi kuzatiladi. Harorat: 25°C."],
+                    buxoro: ["Buxoro stansiyasi — Ipak yo'li bo'ylab muhim nuqta. RailSafe tizimi balans va aloqa holatini kuzatadi. Oxirgi tekshiruv: stabil."],
+                    poyezd: ["Poyezdlar haqida: Toshkent-Samarqand yo'nalishi har kuni 10 ta poyezd o'tadi. Jadval uchun aniq vaqtni ayting."],
+                    jadval: ["Bugungi jadval (04.10.2025): Toshkentdan Samarqandga 08:00, 12:00, 18:00 da ketadi. RailSafe orqali kechikishlarni kuzatamiz."],
+                    o_tgan_poyezdlar: ["Bugun chap tomonda 12 ta, o'ng tomonda 15 ta poyezd o'tgan. RailSafe loglariga ko'ra, hammasi normal."],
+                    diagnostika: ["RailSafe diagnostikasi: Chap tamon — normal (42°C), O'ng tamon — ogohlantirish (65°C). Umumiy holat: stabil."],
+                    holat: ["Tizim holati: Oxirgi tekshiruv 04.10.2025, 14:30. Ish vaqti: 48 soat. Hech qanday alarm yo'q."],
+                    xavfsizlik: ["RailSafe xavfsizligi: Sensorlar harorat, balans va aloqani kuzatadi. Har qanday o'zgarishda ogohlantirish beriladi."],
+                    sensor: ["Sensorlar yangilandi. Temp oshishi aniqlandi — 06:45 da, lekin normal darajaga qaytdi."],
+                    log: ["Oxirgi voqealar: Aloqa tiklandi (08:24), sensor yangilandi (07:30). To'liq log uchun stansiya nomini ayting."],
+                    voqea: ["Voqealar: Balans buzilishi (07:15, o'ng tomonda), qurilma qayta yuklandi (06:30). Hammasi hal qilindi."],
+                    yordam: ["Men faqat RailSafe mavzulariga javob beraman: stansiyalar, poyezdlar, diagnostika, xavfsizlik, ob-havo bashorati. Boshqa savol bo'lsa, uzr, yordam bera olmayman."],
+                    nima_qila_olasiz: ["Men RailSafe tizimi haqida: stansiya holati, poyezd jadvali, diagnostika loglari, xavfsizlik maslahatlarini beraman. Ovozli javob va ob-havo bashorati ham bor!"],
+                    ob_havo: ["Bugungi ob-havo bashorati (Toshkent): Quyoshli, 25-28°C. Poyezdlar uchun ideal sharoit. Batafsil stansiya nomini ayting."],
+                    bashorat: ["Bashorat: Ertaga Samarqandda yomg'irli, 18-22°C. RailSafe sensorlari namlikni kuzatadi. Xavfsizlik maslahati: Silliqlarda ehtiyot bo'ling."],
+                    kechikish: ["Poyezd kechikish bashorati: Bugun 5% ehtimol, shamol sababli. RailSafe real vaqtda yangilaydi."],
+                    default: ["Kechirasiz, bu savol RailSafe bilan bog'liq emas. Faqat temir yo'l diagnostikasi, xavfsizligi va bashoratlari haqida so'rang."]
+                },
+                lang: 'uz-UZ'
+            },
+            ru: {
+                title: "🚄 RailSafe AI",
+                subtitle: "Умный помощник по железной дороге — отвечаю только на темы RailSafe!",
+                placeholder: "Введите ваш вопрос (только о RailSafe)...",
+                typing: "Печатаю...",
+                initial: "Привет! Я RailSafe AI. Помогаю с безопасностью и диагностикой железной дороги. Нажмите 🎤 для голосового общения. Какой у вас вопрос?",
+                responses: {
+                    salom: ["Привет! Добро пожаловать в систему RailSafe 🚄. У вас есть вопросы по безопасности и диагностике железной дороги?"],
+                    assalomu_alaykum: ["Ва алейкум ассалам! RailSafe AI — ваш помощник по железной дороге. Чем могу помочь?"],
+                    xayr: ["До свидания! Желаю безопасных путешествий. Возвращайтесь, если понадобится!"],
+                    stansiya: ["О какой станции Узбекистана вы хотите узнать? Например: Ташкент, Самарканд или Бухара."],
+                    toshkent: ["Станция Ташкент — центральный железнодорожный узел столицы Узбекистана. Мониторится в реальном времени через RailSafe. Текущее состояние: нормально 🚉."],
+                    samarqand: ["Станция Самарканд — исторический узел недалеко от площади Регистан. Диагностика RailSafe отслеживает прохождение поездов. Температура: 25°C."],
+                    buxoro: ["Станция Бухара — важная точка на Шелковом пути. Система RailSafe мониторит баланс и связь. Последняя проверка: стабильно."],
+                    poyezd: ["О поездах: Направление Ташкент-Самарканд проходит 10 поездов ежедневно. Укажите точное время для расписания."],
+                    jadval: ["Расписание на сегодня (04.10.2025): Из Ташкента в Самарканд в 08:00, 12:00, 18:00. RailSafe отслеживает задержки."],
+                    o_tgan_poyezdlar: ["Сегодня прошло 12 поездов слева, 15 справа. По логам RailSafe, все нормально."],
+                    diagnostika: ["Диагностика RailSafe: Левая сторона — нормально (42°C), правая — предупреждение (65°C). Общее состояние: стабильно."],
+                    holat: ["Состояние системы: Последняя проверка 04.10.2025, 14:30. Время работы: 48 часов. Нет тревог."],
+                    xavfsizlik: ["Безопасность RailSafe: Датчики отслеживают температуру, баланс и связь. При изменениях дается предупреждение."],
+                    sensor: ["Датчики обновлены. Обнаружено повышение температуры — в 06:45, но вернулось к норме."],
+                    log: ["Последние события: Связь восстановлена (08:24), датчик обновлен (07:30). Для полного лога укажите станцию."],
+                    voqea: ["События: Нарушение баланса (07:15, справа), устройство перезагружено (06:30). Все решено."],
+                    yordam: ["Я отвечаю только на темы RailSafe: станции, поезда, диагностика, безопасность, прогноз погоды. На другие вопросы — извините, не могу помочь."],
+                    nima_qila_olasiz: ["Я предоставляю информацию о RailSafe: состояние станций, расписание поездов, логи диагностики, советы по безопасности. Есть голосовой ответ и прогноз погоды!"],
+                    ob_havo: ["Прогноз погоды на сегодня (Ташкент): Солнечно, 25-28°C. Идеальные условия для поездов. Укажите станцию для деталей."],
+                    bashorat: ["Прогноз: Завтра в Самарканде дождливо, 18-22°C. Датчики RailSafe отслеживают влажность. Совет по безопасности: Будьте осторожны на скользких путях."],
+                    kechikish: ["Прогноз задержек поездов: Сегодня 5% вероятность, из-за ветра. RailSafe обновляет в реальном времени."],
+                    default: ["Извините, этот вопрос не связан с RailSafe. Спрашивайте только о диагностике, безопасности и прогнозах железной дороги."]
+                },
+                lang: 'ru-RU'
+            },
+            en: {
+                title: "🚄 RailSafe AI",
+                subtitle: "Smart Railway Assistant — I only answer RailSafe topics!",
+                placeholder: "Enter your question (only about RailSafe)...",
+                typing: "Typing...",
+                initial: "Hello! I'm RailSafe AI. I help with railway safety and diagnostics. Press 🎤 for voice chat. What's your question?",
+                responses: {
+                    salom: ["Hello! Welcome to RailSafe system 🚄. Do you have questions about railway safety and diagnostics?"],
+                    assalomu_alaykum: ["Wa alaikum assalam! RailSafe AI is your railway assistant. How can I help?"],
+                    xayr: ["Goodbye! Safe travels. Come back if you need more!"],
+                    stansiya: ["Which Uzbekistan station do you want info on? For example: Tashkent, Samarkand or Bukhara."],
+                    toshkent: ["Tashkent Station — Central railway hub of Uzbekistan's capital. Monitored in real-time via RailSafe. Current status: normal 🚉."],
+                    samarqand: ["Samarkand Station — Historic hub near Registan Square. RailSafe diagnostics track train passages. Temperature: 25°C."],
+                    buxoro: ["Bukhara Station — Key point on the Silk Road. RailSafe system monitors balance and connection. Last check: stable."],
+                    poyezd: ["About trains: Tashkent-Samarkand route has 10 trains daily. Specify time for schedule."],
+                    jadval: ["Today's schedule (04.10.2025): From Tashkent to Samarkand at 08:00, 12:00, 18:00. RailSafe tracks delays."],
+                    o_tgan_poyezdlar: ["Today, 12 trains passed left, 15 right. Per RailSafe logs, all normal."],
+                    diagnostika: ["RailSafe diagnostics: Left side — normal (42°C), Right side — warning (65°C). Overall: stable."],
+                    holat: ["System status: Last check 04.10.2025, 14:30. Uptime: 48 hours. No alarms."],
+                    xavfsizlik: ["RailSafe safety: Sensors monitor temperature, balance, and connection. Alerts on changes."],
+                    sensor: ["Sensors updated. Temp rise detected — at 06:45, but back to normal."],
+                    log: ["Recent events: Connection restored (08:24), sensor updated (07:30). Specify station for full log."],
+                    voqea: ["Events: Balance issue (07:15, right side), device restarted (06:30). All resolved."],
+                    yordam: ["I only answer RailSafe topics: stations, trains, diagnostics, safety, weather forecasts. Sorry, can't help with others."],
+                    nima_qila_olasiz: ["I provide RailSafe info: station status, train schedules, diagnostic logs, safety tips. Voice responses and weather forecasts available!"],
+                    ob_havo: ["Today's weather forecast (Tashkent): Sunny, 25-28°C. Ideal for trains. Specify station for details."],
+                    bashorat: ["Forecast: Tomorrow in Samarkand rainy, 18-22°C. RailSafe sensors track humidity. Safety tip: Be careful on slippery tracks."],
+                    kechikish: ["Train delay forecast: 5% chance today, due to wind. RailSafe updates in real-time."],
+                    default: ["Sorry, this question isn't related to RailSafe. Ask only about railway diagnostics, safety, and forecasts."]
+                },
+                lang: 'en-US'
+            }
+        };
+
+        let currentLang = localStorage.getItem('chatLanguage') || 'uz';
+        let chatContext = {
+            lastTopic: null,
+            trainCount: {
+                left: 12,
+                right: 15
+            },
+            weatherData: { // Yangi: Ob-havo ma'lumotlari uchun oddiy simulyatsiya
+                toshkent: {
+                    today: 'Quyoshli, 25-28°C',
+                    tomorrow: 'Bulutli, 20-24°C'
+                },
+                samarqand: {
+                    today: 'Ochiq, 24-27°C',
+                    tomorrow: 'Yomg\'irli, 18-22°C'
+                },
+                buxoro: {
+                    today: 'Issiq, 26-30°C',
+                    tomorrow: 'Shamolli, 22-26°C'
+                }
+            }
+        };
+
+        // Ovozli tanib olish (yaxshilandi: listening holatini ko'rsatish va xatoliklarni yaxshiroq boshqarish)
+        let recognition;
+        let isListening = false;
+
+        function initRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = translations[currentLang].lang;
+                recognition.continuous = false;
+                recognition.interimResults = true; // O'rtacha natijalarni ko'rsatish uchun
+                recognition.onstart = () => {
+                    isListening = true;
+                    document.getElementById('voiceBtn').textContent = '🔴';
+                    document.getElementById('voiceBtn').classList.add('listening');
+                };
+                recognition.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    transcript = transcript.toLowerCase().trim();
+                    document.getElementById('userInput').value = transcript;
+                    sendMessage();
+                };
+                recognition.onend = () => {
+                    isListening = false;
+                    document.getElementById('voiceBtn').textContent = '🎤';
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                };
+                recognition.onerror = function(event) {
+                    console.error('Ovozli xato:', event.error);
+                    if (event.error !== 'aborted') {
+                        showMessage(translations[currentLang].responses.default[0], 'bot');
+                    }
+                    isListening = false;
+                    document.getElementById('voiceBtn').textContent = '🎤';
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                };
+            }
+        }
+
+        // Til o'zgartirish
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('chatLanguage', lang);
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+            document.documentElement.lang = lang;
+            document.getElementById('chat-title').textContent = translations[lang].title;
+            document.getElementById('chat-subtitle').textContent = translations[lang].subtitle;
+            document.getElementById('userInput').placeholder = translations[lang].placeholder;
+            document.getElementById('typing-text').textContent = translations[lang].typing;
+            initRecognition(); // Ovoz tanib olish tilini yangilash
+            if (recognition) {
+                recognition.lang = translations[lang].lang;
+            }
+            clearChat(true); // Til o'zgarganda chatni tozalash
+            addInitialMessage();
+        }
+
+        // Xabar qo'shish
+        function addMessage(text, sender) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `
+                <div class="avatar ${sender}-avatar">${sender === 'user' ? '👤' : '🤖'}</div>
+                <div class="bubble">${text}</div>
+            `;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Dastlabki xabar
+        function addInitialMessage() {
+            addMessage(translations[currentLang].initial, 'bot');
+            speak(translations[currentLang].initial);
+        }
+
+        // Yozish indikatori
+        function showTyping(show) {
+            document.getElementById('typingIndicator').style.display = show ? 'block' : 'none';
+            if (show) {
+                document.getElementById('messages').style.paddingBottom = '50px';
+            } else {
+                document.getElementById('messages').style.paddingBottom = '20px';
+            }
+        }
+
+        // Javobni ovoz chiqarish (yaxshilandi: ovoz sifatini sozlash)
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel(); // Oldingi ovozni to'xtatish
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = translations[currentLang].lang;
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                utterance.volume = 1.0;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Javobni topish (yangi kalit so'zlar qo'shildi: ob-havo, bashorat, kechikish)
+        function getResponse(input) {
+            input = input.toLowerCase().trim();
+
+            // RailSafe kalit so'zlari (tilga qarab o'zgartirish, yangilar qo'shildi)
+            const keywords = currentLang === 'uz' ? ['rail', 'safe', 'temir', 'yo\'l', 'stansiya', 'poyezd', 'diagnostika', 'holat', 'sensor', 'log', 'xavfsizlik', 'ob', 'havo', 'bashorat', 'kechikish'] :
+                currentLang === 'ru' ? ['rail', 'safe', 'железн', 'дорога', 'станци', 'поезд', 'диагностик', 'состояни', 'датчик', 'лог', 'безопасн', 'погода', 'прогноз', 'задержк'] : ['rail', 'safe', 'railway', 'station', 'train', 'diagnostics', 'status', 'sensor', 'log', 'safety', 'weather', 'forecast', 'delay'];
+
+            if (!keywords.some(keyword => input.includes(keyword))) {
+                return translations[currentLang].responses.default[0];
+            }
+
+            // Kalitlarni qidirish (tilga mos kalitlar, yangilar qo'shildi)
+            const keys = Object.keys(translations[currentLang].responses);
+            for (let key of keys) {
+                if (input.includes(key)) {
+                    let replies = translations[currentLang].responses[key];
+                    let reply = replies[Math.floor(Math.random() * replies.length)];
+                    // Kontekst
+                    if (key === 'poyezd' && chatContext.lastTopic === 'o\'tgan') {
+                        reply += ` Bugun ${chatContext.trainCount.left + 1} ta qo'shimcha poyezd o'tdi.`;
+                        chatContext.trainCount.left++;
+                    }
+                    // Ob-havo konteksti
+                    if (key === 'ob_havo' || key === 'bashorat') {
+                        const station = input.includes('toshkent') ? 'toshkent' : input.includes('samarqand') ? 'samarqand' : 'buxoro';
+                        reply += ` ${station} uchun: ${chatContext.weatherData[station].today}.`;
+                    }
+                    chatContext.lastTopic = key;
+                    return reply;
+                }
+            }
+
+            return translations[currentLang].responses.yordam[0];
+        }
+
+        // Ob-havo bashorati funksiyasi (yangi tugma uchun)
+        function getForecast() {
+            const reply = translations[currentLang].responses.bashorat[0];
+            addMessage(reply, 'bot');
+            speak(reply);
+        }
+
+        // Xabar yuborish (ovozli inputni yaxshiroq qo'llab-quvvatlash)
+        function sendMessage() {
+            const input = document.getElementById('userInput').value.trim();
+            if (!input) return;
+
+            addMessage(input, 'user');
+            document.getElementById('userInput').value = '';
+            document.getElementById('sendBtn').disabled = true;
+
+            showTyping(true);
+
+            setTimeout(() => {
+                const reply = getResponse(input);
+                showTyping(false);
+                addMessage(reply, 'bot');
+                speak(reply);
+                document.getElementById('sendBtn').disabled = false;
+            }, 1000 + Math.random() * 2000);
+        }
+
+        // Chatni tozalash
+        function clearChat(silent = false) {
+            if (!silent && !confirm('Chat tarixini tozalashni xohlaysizmi?')) return;
+            document.getElementById('messages').innerHTML = '';
+            chatContext = {
+                lastTopic: null,
+                trainCount: {
+                    left: 12,
+                    right: 15
+                },
+                weatherData: chatContext.weatherData // Saqlash
+            };
+            if (!silent) addInitialMessage();
+        }
+
+        // Ovozli tugma (yaxshilandi: listening holati)
+        document.getElementById('voiceBtn').addEventListener('click', () => {
+            if (!recognition) {
+                alert('Brauzeringiz ovozli kirishni qo\'llab-quvvatlamaydi.');
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        });
+
+        // Til tugmalari
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+        });
+
+        // Enter tugmasi
+        document.getElementById('userInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Dasturni ishga tushirish
+        window.onload = () => {
+            setLanguage(currentLang);
+            initRecognition();
+        };
+    </script>
+</body>
+
+</html>
