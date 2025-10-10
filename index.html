@@ -146,7 +146,7 @@
                 <img src="railsafe.png" alt="RailSafe Logo" style="height: 150px; max-width: 100%; object-fit: contain;">
             </div>
 
-            <form action="login.html" method="post" class="mt-4">
+            <form id="loginForm" class="mt-4">
                 <div class="mb-3">
                     <label for="username" class="form-label">Login</label>
                     <input type="text" class="form-control" id="username" placeholder="Loginni kiriting" required>
@@ -214,13 +214,32 @@
             }
         }
 
-        // Form submit
-        document.querySelector('form').addEventListener('submit', function(e) {
-            const message = 'XUSH KELIBSIZ NURIDDIN, TRIVOGALAR BOR';
-            speakMessage(message);
+        // Form submit - login va parol tekshiruvi
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Formning standart submitini to'xtatish
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // Kerakli login va parol
+            const correctUsername = 'irgashevnn';
+            const correctPassword = 'qwerty12345';
+
+            if (username === correctUsername && password === correctPassword) {
+                const message = 'XUSH KELIBSIZ NURIDDIN, TRIVOGALAR BOR';
+                speakMessage(message);
+                
+                // 2 soniya kutib, home.html ga o'tish
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 2000);
+            } else {
+                // Noto'g'ri bo'lsa, xato xabari
+                alert('Login yoki parol noto\'g\'ri! Qaytadan urinib ko\'ring.');
+                document.getElementById('password').value = ''; // Parolni tozalash
+            }
         });
     </script>
 </body>
-
 
 </html>
